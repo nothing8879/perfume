@@ -1,306 +1,1422 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VÉLOURA PARFUMS | The 2026 Luxury Collection</title>
-<link href="https://googleapis.com" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #060608;
-    color: #f4f2ed;
-    font-family: 'Inter', sans-serif;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow-x: hidden;
-  }
+Below is the complete, production-ready React, Tailwind CSS, and Framer Motion implementation for **VÉLOURA PARFUMS**.
 
-  /* Top Header */
-  header {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    background: rgba(6, 6, 8, 0.92);
-    backdrop-filter: blur(14px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 18px 6%;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
-  .logo {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 1.5rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    color: #e6c588;
-    cursor: pointer;
-  }
-  nav { display: flex; gap: 20px; align-items: center; }
-  .nav-link {
-    background: none;
-    border: none;
-    color: #9e9a92;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.74rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    cursor: pointer;
-    padding: 6px 2px;
-    transition: color 0.3s;
-  }
-  .nav-link:hover, .nav-link.active { color: #e6c588; border-bottom: 1px solid #e6c588; }
-  .bag-btn-nav {
-    background: rgba(230, 197, 136, 0.12);
-    border: 1px solid rgba(230, 197, 136, 0.4);
-    color: #e6c588;
-    padding: 7px 14px;
-    border-radius: 4px;
-    font-size: 0.74rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    cursor: pointer;
-  }
+### 1. Project Setup & Dependencies
 
-  /* Page System */
-  main { flex: 1; }
-  .page {
-    display: none;
-    animation: pageFade 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .page.active { display: block; }
-  @keyframes pageFade {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+```bash
+npm create vite@latest veloura-parfums -- --template react
+cd veloura-parfums
+npm install framer-motion lucide-react
+npm install -D tailwindcss postcss autoprefixer
+npx tailwindcss init -p
+```
 
-  /* PAGE 1: HOME */
-  .hero-box {
-    min-height: 78vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 60px 6%;
-    background: radial-gradient(circle at center, rgba(230, 197, 136, 0.16) 0%, rgba(6,6,8,1) 68%);
-  }
-  .hero-tag { font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: #e6c588; margin-bottom: 14px; }
-  .hero-box h1 {
-    font-family: 'Cormorant Garamond', serif;
-    font-weight: 400;
-    font-size: clamp(2.5rem, 6vw, 4.4rem);
-    line-height: 1.08;
-    margin-bottom: 16px;
-  }
-  .hero-box p {
-    color: #a39f96;
-    max-width: 540px;
-    font-size: 0.95rem;
-    line-height: 1.7;
-    margin-bottom: 32px;
-  }
-  .btn-gold {
-    background: #e6c588;
-    color: #060608;
-    border: none;
-    padding: 14px 30px;
-    font-size: 0.78rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    font-weight: 500;
-    cursor: pointer;
-    border-radius: 4px;
-    text-decoration: none;
-    display: inline-block;
-    transition: opacity 0.3s;
-  }
-  .btn-gold:hover { opacity: 0.88; }
-  .btn-outline {
-    background: transparent;
-    color: #f4f2ed;
-    border: 1px solid rgba(255,255,255,0.22);
-    padding: 13px 26px;
-    font-size: 0.78rem;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    cursor: pointer;
-    border-radius: 4px;
-    text-decoration: none;
-    display: inline-block;
-  }
+---
 
-  /* PAGE 2: COLLECTION (5 Arched Niches) */
-  .page-header {
-    padding: 45px 6% 20px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  .page-header h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 4vw, 3rem); font-weight: 400; }
-  .page-header span { font-size: 0.75rem; letter-spacing: 0.16em; color: #8c8880; text-transform: uppercase; }
+### 2. `index.html` (Fonts & Page Title)
 
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 18px;
-    padding: 20px 6% 70px;
-  }
-  .niche {
-    position: relative;
-    background: linear-gradient(180deg, #16161b 0%, #09090b 100%);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 160px 160px 10px 10px;
-    padding: 24px 14px 20px;
-    text-align: center;
-    cursor: pointer;
-    overflow: hidden;
-    transition: transform 0.45s ease, opacity 0.35s ease, border-color 0.35s ease;
-  }
-  .niche::before {
-    content: "";
-    position: absolute;
-    top: -8%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 145%;
-    height: 75%;
-    background: radial-gradient(circle, rgba(255, 224, 170, 0.25) 0%, transparent 72%);
-    pointer-events: none;
-  }
-  .gallery:hover .niche { opacity: 0.35; }
-  .gallery .niche:hover {
-    opacity: 1;
-    transform: translateY(-8px) scale(1.04);
-    border-color: rgba(230, 197, 136, 0.5);
-  }
-  .niche img {
-    width: 100%;
-    height: 235px;
-    object-fit: cover;
-    border-radius: 130px 130px 6px 6px;
-    margin-bottom: 14px;
-    filter: brightness(0.92) contrast(1.08);
-  }
-  .niche .num { font-size: 0.68rem; letter-spacing: 0.2em; color: #b5945b; display: block; margin-bottom: 4px; }
-  .niche h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.35rem; font-weight: 400; margin-bottom: 4px; }
-  .niche .sub { font-size: 0.74rem; color: #8c8880; margin-bottom: 8px; }
-  .niche .tag-price { font-size: 0.84rem; color: #e6c588; }
+```html
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VÉLOURA PARFUMS — The 2026 Private Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#060608] text-[#f5f2eb] antialiased selection:bg-[#e6c588]/30 selection:text-[#e6c588]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
 
-  /* PAGE 3: FULL PRODUCT DETAIL PAGE */
-  .detail-wrap {
-    padding: 40px 6% 70px;
-    max-width: 1050px;
-    margin: 0 auto;
-  }
-  .back-link {
-    background: none; border: none; color: #e6c588; font-size: 0.78rem;
-    letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; margin-bottom: 26px;
-  }
-  .detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.15fr;
-    gap: 44px;
-    align-items: center;
-    background: #0c0c10;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 16px;
-    padding: 36px;
-  }
-  .detail-spotlight {
-    background: radial-gradient(circle at top, rgba(255,220,165,0.28), #070709 75%);
-    border-radius: 180px 180px 12px 12px;
-    padding: 28px;
-    text-align: center;
-    border: 1px solid rgba(230, 197, 136, 0.2);
-  }
-  .detail-spotlight img {
-    width: 100%;
-    max-height: 360px;
-    object-fit: cover;
-    border-radius: 150px 150px 8px 8px;
-  }
-  .detail-info h1 { font-family: 'Cormorant Garamond', serif; font-size: 2.6rem; font-weight: 400; margin: 6px 0; }
-  .detail-notes {
-    margin: 20px 0;
-    padding: 16px 0;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    color: #c2beb5;
-    font-size: 0.9rem;
-    line-height: 1.8;
-  }
-  .detail-price { font-size: 1.4rem; color: #e6c588; margin-bottom: 22px; }
-  .detail-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+---
 
-  /* PAGE 4: OUR CRAFT */
-  .craft-wrap { max-width: 820px; margin: 0 auto; padding: 60px 6%; text-align: center; }
-  .craft-wrap h2 { font-family: 'Cormorant Garamond', serif; font-size: 2.8rem; font-weight: 400; color: #e6c588; margin-bottom: 18px; }
-  .craft-wrap p { color: #a8a49c; line-height: 1.85; font-size: 0.96rem; margin-bottom: 24px; }
-  .craft-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 34px; }
-  .c-card { background: #0d0d11; border: 1px solid rgba(255,255,255,0.07); padding: 24px; border-radius: 10px; }
-  .c-card h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: #e6c588; margin-bottom: 8px; }
-  .c-card p { font-size: 0.82rem; margin: 0; }
+### 3. `tailwind.config.js`
 
-  /* PAGE 5: BAG / CHECKOUT */
-  .bag-wrap { max-width: 720px; margin: 0 auto; padding: 50px 6%; }
-  .bag-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+```js
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  theme: {
+    extend: {
+      colors: {
+        obsidian: "#060608",
+        stoneDark: "#0e0e12",
+        champagne: "#e6c588",
+      },
+      fontFamily: {
+        serif: ['"Cormorant Garamond"', "Georgia", "serif"],
+        sans: ['"Inter"', "system-ui", "sans-serif"],
+      },
+    },
+  },
+  plugins: [],
+};
+```
+
+---
+
+### 4. `src/index.css` (Dark Charcoal Stone Texture & Gallery Utilities)
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #060608;
+    color: #f5f2eb;
+    font-family: "Inter", sans-serif;
+    scroll-behavior: smooth;
   }
-  .bag-total { display: flex; justify-content: space-between; font-size: 1.2rem; color: #e6c588; margin: 24px 0; }
+}
 
-  /* PAGE 6: CONTACT */
-  .contact-wrap { max-width: 680px; margin: 0 auto; padding: 60px 6%; text-align: center; }
-  .contact-card {
-    background: #0d0d11; border: 1px solid rgba(230, 197, 136, 0.25);
-    padding: 40px 28px; border-radius: 14px; margin-top: 24px;
-  }
+/* Subtle dark charcoal stone architectural texture */
+.stone-texture {
+  background-color: #09090c;
+  background-image:
+    radial-gradient(rgba(230, 197, 136, 0.03) 1px, transparent 0),
+    radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 0),
+    linear-gradient(180deg, #111116 0%, #070709 65%, #050507 100%);
+  background-size: 28px 28px, 19px 19px, 100% 100%;
+  background-position: 0 0, 9px 9px, 0 0;
+}
 
-  /* Footer */
-  footer {
-    border-top: 1px solid rgba(255,255,255,0.06);
-    padding: 24px 6%;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    font-size: 0.78rem;
-    color: #7d7972;
-    background: #040405;
-  }
+/* Subtle ambient grain overlay */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+}
 
-  @media (max-width: 900px) {
-    header { flex-wrap: wrap; gap: 12px; }
-    nav { width: 100%; justify-content: space-between; gap: 8px; }
-    .nav-link { font-size: 0.68rem; letter-spacing: 0.08em; }
-    .gallery { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .niche:first-child { grid-column: span 2; max-width: 310px; margin: 0 auto; width: 100%; }
-    .detail-grid, .craft-cards { grid-template-columns: 1fr; }
-  }
-</style>
-</head>
-<body>
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #060608;
+}
+::-webkit-scrollbar-thumb {
+  background: #23201b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #e6c588;
+}
+```
 
-<header>
-  <div class="logo" onclick="goPage('home')">VÉLOURA</div>
-  <nav>
-    <button class="nav-link active" id="nav-home" onclick="goPage('home')">Home</button>
-    <button class="nav-link" id="nav-collection" onclick="goPage('collection')">Collection</button>
-    <button class="nav-link" id="nav-craft" onclick="goPage('craft')">Our Craft</button>
-    <button class="nav-link" id="nav-contact" onclick="goPage('contact')">Contact</button>
-    <button class="bag-btn-nav" onclick="goPage('bag')" id="bagCount">Bag (0)</button>
-  </nav>
-</header>
+---
 
-<main>
-  <!-- PAGE 1: HOME -->
-  <section id="page-home" class="page active">
-    <div class="hero-box">
-      <div class="hero-tag">Haute Parfumerie • New Delhi</div>
-      <h1>The 2026 Private Collection</h1>
-      <p>Small-batch luxury fragrances crafted for modern connoisseurs. Rare botanicals, aged oud, and pure extrait de parfum housed in architectural dark glass.</p>
+### 5. `src/data/perfumes.js`
+
+```js
+export const WHATSAPP_NUMBER = "918744863871";
+export const DISPLAY_PHONE = "+91 87448 63871";
+
+export const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?auto=format&fit=crop&w=1400&q=80";
+
+export const PERFUMES = [
+  {
+    id: "ambre-nocturne",
+    batch: "VN-01 / 2026",
+    name: "Ambre Nocturne",
+    subtitle: "Smoked Labdanum & Black Amber",
+    price: 14500,
+    size: "100ml Extrait",
+    concentration: "30% Pure Extrait de Parfum",
+    featured: true,
+    image:
+      "https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=700&q=80",
+    description:
+      "A nocturnal study in resinous warmth and shadow. Hand-macerated over ninety days in dark apothecary glass, Ambre Nocturne opens with burnt saffron threads before settling onto skin like warm stone after midnight.",
+    notes: {
+      top: ["Burnt Saffron", "Black Cardamom", "Bitter Bergamot"],
+      heart: ["Andalusian Labdanum", "Roasted Incense", "Velvet Iris"],
+      base: ["Black Amber", "Aged Benzoin", "Charred Cedarwood"],
+    },
+  },
+  {
+    id: "rose-velours",
+    batch: "VN-02 / 2026",
+    name: "Rose Velours",
+    subtitle: "Damask Petal & Dark Suede",
+    price: 12800,
+    size: "100ml Extrait",
+    concentration: "30% Pure Extrait de Parfum",
+    featured: false,
+    image:
+      "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+    description:
+      "Neither sweet nor fragile—Rose Velours captures crushed crimson petals pressed between worn leather bindings. Pink peppercorn cuts through velvet florals with restrained architectural poise.",
+    notes: {
+      top: ["Pink Peppercorn", "Blood Mandarin", "Clove Bud"],
+      heart: ["Grasse Damask Rose", "Blackcurrant Leaf", "Violet Stem"],
+      base: ["Dark Suede", "Patchouli Coeur", "White Musk"],
+    },
+  },
+  {
+    id: "blanc-santal",
+    batch: "VN-03 / 2026",
+    name: "Blanc Santal",
+    subtitle: "Mysore Sandalwood & Cold Milk",
+    price: 13200,
+    size: "100ml Extrait",
+    concentration: "30% Pure Extrait de Parfum",
+    featured: false,
+    image:
+      "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=700&q=80",
+    description:
+      "Quiet monumentality carved in pale wood. Creamy Mysore sandalwood is chilled by mineral iris root and dry cedar shavings, creating an intimate, skin-hugging aura of serene luxury.",
+    notes: {
+      top: ["White Tea", "Crushed Coriander", "Ambrette Seed"],
+      heart: ["Orris Butter", "Fig Milk", "Cypress Needle"],
+      base: ["Mysore Sandalwood", "Virginia Cedar", "Cashmere Wood"],
+    },
+  },
+  {
+    id: "bleu-minuit",
+    batch: "VN-04 / 2026",
+    name: "Bleu Minuit",
+    subtitle: "Salted Vetiver & Night Juniper",
+    price: 11900,
+    size: "100ml Extrait",
+    concentration: "30% Pure Extrait de Parfum",
+    featured: false,
+    image:
+      "https://images.unsplash.com/photo-1523293182086-7651a899d37f?auto=format&fit=crop&w=700&q=80",
+    description:
+      "Cold Atlantic mist over basalt cliffs at two in the morning. Crisp juniper berry collides with mineral ambergris and smoky Haitian vetiver for an unmistakably sharp, modern signature.",
+    notes: {
+      top: ["Crushed Juniper", "Yuzu Rind", "Sea Salt"],
+      heart: ["Clary Sage", "Blue Cypress", "Mineral Accord"],
+      base: ["Haitian Vetiver", "Grey Ambergris", "Oakmoss"],
+    },
+  },
+  {
+    id: "oud-fumee",
+    batch: "VN-05 / 2026",
+    name: "Oud Fumée",
+    subtitle: "Assam Agarwood & Birch Tar",
+    price: 15900,
+    size: "100ml Extrait",
+    concentration: "30% Pure Extrait de Parfum",
+    featured: false,
+    image:
+      "https://images.unsplash.com/photo-1587017539504-67cfbddac569?auto=format&fit=crop&w=700&q=80",
+    description:
+      "Our rarest composition. Wild-harvested Assam agarwood is steeped alongside smoky birch tar and resinous myrrh, leaving a hypnotic trail of ancient woodsmoke and liquid gold.",
+    notes: {
+      top: ["Black Pepper", "Nutmeg", "Elemi Resin"],
+      heart: ["Assam Agarwood", "Somali Myrrh", "Cypriol"],
+      base: ["Birch Tar", "Aged Guaiac Wood", "Dark Vanilla Bean"],
+    },
+  },
+];
+
+export const formatINR = (amount) =>
+  new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }).format(amount);
+```
+
+---
+
+### 6. `src/components/Navbar.jsx`
+
+```jsx
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ShoppingBag, Menu, X } from "lucide-react";
+
+const NAV_ITEMS = [
+  { id: "home", label: "Home" },
+  { id: "collection", label: "Collection" },
+  { id: "craft", label: "Our Craft" },
+  { id: "contact", label: "Contact" },
+];
+
+export default function Navbar({ activePage, onNavigate, bagCount }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const handleNav = (page) => {
+    onNavigate(page);
+    setMobileOpen(false);
+  };
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-white/[0.07] bg-[#060608]/75 backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 md:px-10">
+        {/* Left Logo */}
+        <button
+          onClick={() => handleNav("home")}
+          className="group flex flex-col items-start text-left focus:outline-none"
+        >
+          <span className="font-serif text-2xl tracking-[0.28em] text-[#f5f2eb] transition-colors duration-300 group-hover:text-[#e6c588] md:text-[26px]">
+            VÉLOURA
+          </span>
+          <span className="text-[9px] uppercase tracking-[0.42em] text-[#e6c588]/70">
+            Parfums • Paris &amp; New Delhi
+          </span>
+        </button>
+
+        {/* Desktop Right Navigation */}
+        <nav className="hidden items-center gap-8 md:flex">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              activePage === item.id ||
+              (activePage === "product" && item.id === "collection");
+
+            return (
+              <button
+                key={item.id}
+                onClick={() => handleNav(item.id)}
+                className={`relative py-1 text-xs uppercase tracking-[0.24em] transition-colors duration-300 ${
+                  isActive
+                    ? "text-[#e6c588]"
+                    : "text-[#f5f2eb]/70 hover:text-[#f5f2eb]"
+                }`}
+              >
+                {item.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute bottom-0 left-0 right-0 h-[1px] bg-[#e6c588]"
+                    transition={{ type: "spring", stiffness: 360, damping: 32 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+
+          {/* Bag Tab */}
+          <button
+            onClick={() => handleNav("bag")}
+            className={`relative flex items-center gap-2 rounded-full border px-4 py-2 text-xs uppercase tracking-[0.2em] transition-all duration-300 ${
+              activePage === "bag"
+                ? "border-[#e6c588] bg-[#e6c588]/10 text-[#e6c588]"
+                : "border-white/15 bg-white/[0.03] text-[#f5f2eb]/85 hover:border-[#e6c588]/60 hover:text-[#e6c588]"
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Bag ({bagCount})</span>
+          </button>
+        </nav>
+
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-3 md:hidden">
+          <button
+            onClick={() => handleNav("bag")}
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-[0.18em] ${
+              activePage === "bag"
+                ? "border-[#e6c588] bg-[#e6c588]/10 text-[#e6c588]"
+                : "border-white/15 text-[#f5f2eb]/85"
+            }`}
+          >
+            <ShoppingBag className="h-3.5 w-3.5" />
+            <span>Bag ({bagCount})</span>
+          </button>
+
+          <button
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-label="Toggle Menu"
+            className="rounded-md border border-white/10 p-2 text-[#f5f2eb]/80 hover:border-[#e6c588]/40 hover:text-[#e6c588]"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-white/[0.07] bg-[#060608]/95 backdrop-blur-2xl md:hidden"
+          >
+            <div className="flex flex-col space-y-1 px-6 py-6">
+              {[...NAV_ITEMS, { id: "bag", label: `Bag (${bagCount})` }].map(
+                (item) => {
+                  const isActive = activePage === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => handleNav(item.id)}
+                      className={`py-3 text-left text-xs uppercase tracking-[0.26em] transition-colors ${
+                        isActive ? "text-[#e6c588]" : "text-[#f5f2eb]/75"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                }
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
+```
+
+---
+
+### 7. `src/components/ArchedNicheCard.jsx` (Overhead Radial Spotlight + Hover Dimming + Fallback Gradient)
+
+```jsx
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { formatINR } from "../data/perfumes";
+
+export default function ArchedNicheCard({
+  perfume,
+  isHovered,
+  hasAnyHovered,
+  onHoverStart,
+  onHoverEnd,
+  onSelect,
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const isDimmed = hasAnyHovered && !isHovered;
+
+  return (
+    <motion.article
+      onHoverStart={() => onHoverStart(perfume.id)}
+      onHoverEnd={onHoverEnd}
+      onClick={() => onSelect(perfume)}
+      animate={{
+        opacity: isDimmed ? 0.35 : 1,
+      }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+      className="group relative flex cursor-pointer flex-col items-center focus:outline-none"
+    >
+      {/* Arched Dark Stone Display Niche */}
+      <div
+        className="stone-texture relative w-full overflow-hidden border border-white/[0.08] p-4 pb-6 pt-8 shadow-[0_25px_55px_-15px_rgba(0,0,0,0.95)] transition-colors duration-500 group-hover:border-[#e6c588]/40"
+        style={{
+          borderRadius: "160px 160px 10px 10px",
+          aspectRatio: "3 / 4.4",
+        }}
+      >
+        {/* Inner Carved Stone Arch Rim */}
+        <div
+          className="pointer-events-none absolute inset-[6px] border border-white/[0.04] transition-colors duration-500 group-hover:border-[#e6c588]/20"
+          style={{ borderRadius: "154px 154px 8px 8px" }}
+        />
+
+        {/* Realistic Warm Overhead Radial Spotlight Glow */}
+        <motion.div
+          aria-hidden="true"
+          animate={{
+            opacity: isHovered ? 1 : 0.68,
+            scale: isHovered ? 1.08 : 1,
+          }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-[82%]"
+          style={{
+            background:
+              "radial-gradient(ellipse 68% 58% at 50% 6%, rgba(230, 197, 136, 0.36) 0%, rgba(230, 197, 136, 0.14) 38%, rgba(230, 197, 136, 0.02) 68%, transparent 100%)",
+          }}
+        />
+
+        {/* Subtle Overhead Emitter Dot */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-2.5 h-1 w-8 -translate-x-1/2 rounded-full bg-[#e6c588]/60 blur-[2px] transition-all duration-500 group-hover:w-12 group-hover:bg-[#e6c588]"
+        />
+
+        {/* Bottle Container */}
+        <div className="relative z-10 flex h-full w-full flex-col items-center justify-end pb-3">
+          <motion.div
+            animate={{
+              scale: isHovered ? 1.06 : 1,
+              y: isHovered ? -4 : 0,
+            }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            className="relative flex h-[78%] w-[82%] items-center justify-center overflow-hidden rounded-t-[90px] rounded-b-md"
+          >
+            {!imgFailed ? (
+              <img
+                src={perfume.image}
+                alt={perfume.name}
+                loading="lazy"
+                onError={() => setImgFailed(true)}
+                className="h-full w-full object-cover object-center brightness-95 contrast-105 transition-all duration-500 group-hover:brightness-110"
+              />
+            ) : (
+              /* Clean Dark-Gold Fallback Gradient */
+              <div
+                className="flex h-full w-full flex-col items-center justify-center border border-[#e6c588]/25 p-4 text-center"
+                style={{
+                  background:
+                    "linear-gradient(160deg, #1b150d 0%, #09090b 55%, #2b2112 100%)",
+                }}
+              >
+                <span className="font-serif text-lg tracking-[0.22em] text-[#e6c588]">
+                  VÉLOURA
+                </span>
+                <span className="mt-1 text-[9px] uppercase tracking-[0.3em] text-[#f5f2eb]/50">
+                  100ml Extrait
+                </span>
+              </div>
+            )}
+
+            {/* Vignette Blending Bottle into Niche Shadows */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(6,6,8,0.12) 0%, transparent 25%, transparent 72%, rgba(6,6,8,0.75) 100%)",
+              }}
+            />
+          </motion.div>
+
+          {/* Gallery Shelf Ledge & Warm Cast Reflection */}
+          <div className="mt-1 h-[1px] w-[86%] bg-gradient-to-r from-transparent via-[#e6c588]/45 to-transparent transition-opacity duration-500 group-hover:via-[#e6c588]/85" />
+          <div
+            aria-hidden="true"
+            className="h-3 w-[65%] rounded-full bg-[#e6c588]/15 blur-md transition-opacity duration-500 group-hover:bg-[#e6c588]/30"
+          />
+        </div>
+      </div>
+
+      {/* Plaque Caption Below Niche */}
+      <div className="mt-5 flex flex-col items-center text-center">
+        <span className="text-[10px] uppercase tracking-[0.32em] text-[#e6c588]/70">
+          {perfume.batch}
+        </span>
+        <h3 className="mt-1 font-serif text-xl font-normal tracking-wide text-[#f5f2eb] transition-colors duration-300 group-hover:text-[#e6c588] sm:text-2xl">
+          {perfume.name}
+        </h3>
+        <p className="mt-0.5 text-[11px] tracking-wider text-[#f5f2eb]/45">
+          {perfume.subtitle}
+        </p>
+        <span className="mt-2.5 text-xs font-medium tracking-[0.18em] text-[#e6c588]">
+          {formatINR(perfume.price)}
+        </span>
+      </div>
+    </motion.article>
+  );
+}
+```
+
+---
+
+### 8. `src/pages/HomePage.jsx`
+
+```jsx
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { HERO_IMAGE } from "../data/perfumes";
+
+export default function HomePage({ onNavigate }) {
+  const [heroError, setHeroError] = useState(false);
+
+  return (
+    <motion.section
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.55 }}
+      className="relative flex min-h-[calc(100vh-5rem)] flex-col justify-between overflow-hidden"
+    >
+      {/* Full-Screen Moody Background Image */}
+      <div className="absolute inset-0 z-0">
+        {!heroError ? (
+          <img
+            src={HERO_IMAGE}
+            alt="Véloura Parfums Private Collection"
+            onError={() => setHeroError(true)}
+            className="h-full w-full scale-105 object-cover object-center opacity-55 brightness-75 contrast-110"
+          />
+        ) : (
+          <div
+            className="h-full w-full"
+            style={{
+              background:
+                "radial-gradient(circle at 60% 35%, #281f12 0%, #09090b 55%, #050507 100%)",
+            }}
+          />
+        )}
+
+        {/* Multi-Layered Dark Moody Overlay & Spotlight */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(6,6,8,0.94) 0%, rgba(6,6,8,0.72) 52%, rgba(6,6,8,0.5) 100%)",
+          }}
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 68% 36%, rgba(230, 197, 136, 0.16) 0%, transparent 55%)",
+          }}
+        />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#060608] to-transparent" />
+      </div>
+
+      {/* Hero Main Editorial Content */}
+      <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center px-6 py-20 md:px-10 lg:py-28">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-2xl"
+        >
+          <div className="mb-6 inline-flex items-center gap-2.5 border border-[#e6c588]/30 bg-[#060608]/60 px-4 py-1.5 backdrop-blur-md">
+            <Sparkles className="h-3 w-3 text-[#e6c588]" />
+            <span className="text-[10px] uppercase tracking-[0.38em] text-[#e6c588]">
+              The 2026 Private Collection
+            </span>
+          </div>
+
+          <h1 className="font-serif text-5xl font-light leading-[1.03] tracking-tight text-[#f5f2eb] sm:text-6xl md:text-7xl">
+            Architecture in{" "}
+            <span className="italic text-[#e6c588]">Smoke &amp; Amber.</span>
+          </h1>
+
+          <p className="mt-6 max-w-lg text-sm leading-relaxed tracking-wide text-[#f5f2eb]/70 sm:text-base">
+            Compounded in small numbered batches at 30% pure extrait concentration.
+            Five dark botanical vessels macerated in obsidian glass for ninety days.
+          </p>
+
+          {/* CTA Buttons */}
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <button
+              onClick={() => onNavigate("collection")}
+              className="group inline-flex items-center gap-3 bg-[#e6c588] px-8 py-4 text-xs font-medium uppercase tracking-[0.26em] text-[#060608] transition-all duration-300 hover:bg-[#f0d59f] hover:shadow-[0_0_30px_rgba(230,197,136,0.35)]"
+            >
+              <span>Enter Collection</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+            </button>
+
+            <button
+              onClick={() => onNavigate("contact")}
+              className="inline-flex items-center gap-3 border border-[#e6c588]/40 bg-[#060608]/60 px-8 py-4 text-xs uppercase tracking-[0.26em] text-[#e6c588] backdrop-blur-md transition-all duration-300 hover:border-[#e6c588] hover:bg-[#e6c588]/10"
+            >
+              <span>Private Concierge</span>
+            </button>
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Bottom Gallery Manifesto Bar */}
+      <div className="relative z-10 border-t border-white/[0.08] bg-[#060608]/80 backdrop-blur-md">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-6 py-5 text-[11px] uppercase tracking-[0.25em] text-[#f5f2eb]/55 sm:grid-cols-3 md:px-10">
+          <div>30% Pure Extrait Oil</div>
+          <div className="sm:text-center">90-Day Dark Glass Maceration</div>
+          <div className="sm:text-right">Hand-Numbered Vessels</div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 9. `src/pages/CollectionPage.jsx`
+
+```jsx
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { PERFUMES } from "../data/perfumes";
+import ArchedNicheCard from "../components/ArchedNicheCard";
+
+export default function CollectionPage({ onSelectPerfume }) {
+  const [hoveredId, setHoveredId] = useState(null);
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.45 }}
+      className="relative mx-auto min-h-[calc(100vh-5rem)] max-w-[1440px] px-5 py-14 md:px-10 lg:py-20"
+    >
+      {/* Overhead Ambient Room Glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-0 h-80 w-[75%] -translate-x-1/2 rounded-full bg-[#e6c588]/[0.04] blur-3xl"
+      />
+
+      {/* Section Heading */}
+      <div className="relative z-10 mx-auto max-w-2xl text-center">
+        <span className="text-[10px] uppercase tracking-[0.42em] text-[#e6c588]">
+          The 2026 Private Collection
+        </span>
+        <h2 className="mt-3 font-serif text-4xl font-light tracking-wide text-[#f5f2eb] sm:text-5xl">
+          Signature Vessels
+        </h2>
+        <p className="mt-3 text-xs leading-relaxed tracking-wider text-[#f5f2eb]/55 sm:text-sm">
+          Select a stone niche to examine the olfactory notes, batch provenance, and
+          private acquisition details.
+        </p>
+      </div>
+
+      {/*
+        Mobile: Clean 2-column grid with the featured bottle (index 0) centered on top.
+        Desktop (lg+): Horizontal gallery row of all 5 arched stone display niches.
+      */}
+      <div className="relative z-10 mt-14 grid grid-cols-2 items-end gap-x-4 gap-y-12 sm:gap-x-6 lg:mt-16 lg:grid-cols-5 lg:gap-6">
+        {PERFUMES.map((perfume, idx) => (
+          <div
+            key={perfume.id}
+            className={
+              idx === 0
+                ? "col-span-2 mx-auto w-full max-w-[235px] sm:max-w-[270px] lg:col-span-1 lg:max-w-none"
+                : "w-full"
+            }
+          >
+            <ArchedNicheCard
+              perfume={perfume}
+              isHovered={hoveredId === perfume.id}
+              hasAnyHovered={hoveredId !== null}
+              onHoverStart={setHoveredId}
+              onHoverEnd={() => setHoveredId(null)}
+              onSelect={onSelectPerfume}
+            />
+          </div>
+        ))}
+      </div>
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 10. `src/pages/ProductDetailPage.jsx`
+
+```jsx
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowLeft, Check, MessageCircle, ShoppingBag } from "lucide-react";
+import { formatINR, WHATSAPP_NUMBER } from "../data/perfumes";
+
+export default function ProductDetailPage({
+  perfume,
+  onBack,
+  onAddToBag,
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const [added, setAdded] = useState(false);
+
+  if (!perfume) return null;
+
+  const handleAdd = () => {
+    onAddToBag(perfume);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+  };
+
+  const whatsappMessage = encodeURIComponent(
+    `Greetings Véloura Parfums Concierge,\n\nI would like to order:\n• ${perfume.name} (${perfume.size}) — ${formatINR(perfume.price)}\n\nPlease share private delivery details.`
+  );
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappMessage}`;
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto min-h-[calc(100vh-5rem)] max-w-6xl px-6 py-10 md:px-10 lg:py-16"
+    >
+      {/* Back Button */}
+      <button
+        onClick={onBack}
+        className="group mb-10 inline-flex items-center gap-2.5 text-xs uppercase tracking-[0.26em] text-[#f5f2eb]/60 transition-colors hover:text-[#e6c588]"
+      >
+        <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
+        <span>Return to Signature Vessels</span>
+      </button>
+
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        {/* Left: Large Spotlighted Arched Bottle */}
+        <div className="lg:col-span-5">
+          <div
+            className="stone-texture relative mx-auto max-w-sm overflow-hidden border border-[#e6c588]/25 p-6 pb-8 pt-12 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.95)]"
+            style={{
+              borderRadius: "200px 200px 12px 12px",
+              aspectRatio: "3 / 4.2",
+            }}
+          >
+            {/* Bright Overhead Spotlight */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[85%]"
+              style={{
+                background:
+                  "radial-gradient(ellipse 72% 60% at 50% 6%, rgba(230, 197, 136, 0.44) 0%, rgba(230, 197, 136, 0.16) 42%, transparent 80%)",
+              }}
+            />
+
+            <div className="relative z-10 flex h-full flex-col items-center justify-end">
+              <div className="relative h-[82%] w-[86%] overflow-hidden rounded-t-[130px] rounded-b-md">
+                {!imgFailed ? (
+                  <img
+                    src={perfume.image}
+                    alt={perfume.name}
+                    onError={() => setImgFailed(true)}
+                    className="h-full w-full object-cover object-center brightness-105 contrast-105"
+                  />
+                ) : (
+                  <div
+                    className="flex h-full w-full flex-col items-center justify-center border border-[#e6c588]/30 p-6 text-center"
+                    style={{
+                      background:
+                        "linear-gradient(160deg, #1d170e 0%, #09090c 55%, #2b2112 100%)",
+                    }}
+                  >
+                    <span className="font-serif text-2xl tracking-[0.25em] text-[#e6c588]">
+                      VÉLOURA
+                    </span>
+                    <span className="mt-2 text-[10px] uppercase tracking-[0.35em] text-[#f5f2eb]/55">
+                      {perfume.size}
+                    </span>
+                  </div>
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(6,6,8,0.1) 0%, transparent 25%, transparent 72%, rgba(6,6,8,0.75) 100%)",
+                  }}
+                />
+              </div>
+              <div className="mt-2 h-[1px] w-[85%] bg-gradient-to-r from-transparent via-[#e6c588]/65 to-transparent" />
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Olfactory Specifications & Actions */}
+        <div className="lg:col-span-7">
+          <div className="flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-[0.34em] text-[#e6c588]">
+            <span>{perfume.batch}</span>
+            <span className="text-white/25">•</span>
+            <span>{perfume.concentration}</span>
+          </div>
+
+          <h1 className="mt-3 font-serif text-4xl font-light tracking-wide text-[#f5f2eb] sm:text-5xl">
+            {perfume.name}
+          </h1>
+          <p className="mt-1 font-serif text-lg italic text-[#e6c588]/85">
+            {perfume.subtitle}
+          </p>
+
+          {/* Price & Bottle Size */}
+          <div className="mt-6 flex items-baseline gap-5 border-y border-white/[0.08] py-5">
+            <span className="text-2xl font-normal tracking-[0.12em] text-[#e6c588]">
+              {formatINR(perfume.price)}
+            </span>
+            <span className="border border-white/15 px-3 py-1 text-[11px] uppercase tracking-[0.24em] text-[#f5f2eb]/75">
+              {perfume.size}
+            </span>
+          </div>
+
+          <p className="mt-6 text-sm leading-relaxed text-[#f5f2eb]/70">
+            {perfume.description}
+          </p>
+
+          {/* Olfactory Notes Pyramid */}
+          <div className="mt-8 grid grid-cols-1 gap-4 border border-white/[0.08] bg-[#0b0b0f] p-6 sm:grid-cols-3">
+            {[
+              { label: "Top Notes", items: perfume.notes.top },
+              { label: "Heart Notes", items: perfume.notes.heart },
+              { label: "Base Notes", items: perfume.notes.base },
+            ].map((tier) => (
+              <div key={tier.label}>
+                <h4 className="text-[10px] uppercase tracking-[0.3em] text-[#e6c588]">
+                  {tier.label}
+                </h4>
+                <ul className="mt-2.5 space-y-1.5 text-xs text-[#f5f2eb]/80">
+                  {tier.items.map((note) => (
+                    <li key={note}>{note}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+            <button
+              onClick={handleAdd}
+              className="inline-flex flex-1 items-center justify-center gap-2.5 bg-[#e6c588] px-7 py-4 text-xs font-medium uppercase tracking-[0.26em] text-[#060608] transition-all duration-300 hover:bg-[#f0d59f] hover:shadow-[0_0_30px_rgba(230,197,136,0.28)]"
+            >
+              {added ? (
+                <>
+                  <Check className="h-4 w-4" />
+                  <span>Added to Bag</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="h-4 w-4" />
+                  <span>Add to Bag</span>
+                </>
+              )}
+            </button>
+
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex flex-1 items-center justify-center gap-2.5 border border-[#e6c588]/45 bg-transparent px-7 py-4 text-xs uppercase tracking-[0.24em] text-[#e6c588] transition-all duration-300 hover:border-[#e6c588] hover:bg-[#e6c588]/10"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Order on WhatsApp</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 11. `src/pages/CraftPage.jsx`
+
+```jsx
+import React from "react";
+import { motion } from "framer-motion";
+import { ArrowRight } from "lucide-react";
+
+const PILLARS = [
+  {
+    number: "01",
+    metric: "30% Extrait Oil",
+    title: "Uncompromising Concentration",
+    body: "While conventional perfumery dilutes fragrances to 12–18% Eau de Parfum, every Véloura vessel is compounded at 30% pure extrait oil. The result is a dense, slow-blooming architecture that evolves over twelve hours on skin.",
+  },
+  {
+    number: "02",
+    metric: "90-Day Maceration",
+    title: "Aged in Dark Apothecary Glass",
+    body: "Following blending, our raw essences rest undisturbed for ninety days inside UV-opaque obsidian glass vats. Time fuses sharp botanical top notes into deep resins, eliminating synthetic alcohol bite without chemical stabilizers.",
+  },
+  {
+    number: "03",
+    metric: "Single-Batch Provenance",
+    title: "Hand-Compounded & Numbered",
+    body: "Sourced from heirloom harvests—Mysore sandalwood, Grasse Damask rose, and wild Assam agarwood—each bottle is hand-filled, sealed, and stamped with its batch code upon order.",
+  },
+];
+
+export default function CraftPage({ onNavigate }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -14 }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto min-h-[calc(100vh-5rem)] max-w-6xl px-6 py-16 md:px-10 lg:py-24"
+    >
+      {/* Editorial Header */}
+      <div className="max-w-3xl">
+        <span className="text-[10px] uppercase tracking-[0.42em] text-[#e6c588]">
+          Atelier Philosophy
+        </span>
+        <h1 className="mt-4 font-serif text-4xl font-light leading-tight text-[#f5f2eb] sm:text-6xl">
+          Patience Bottled in{" "}
+          <span className="italic text-[#e6c588]">Shadow &amp; Stone.</span>
+        </h1>
+        <p className="mt-6 text-sm leading-relaxed tracking-wide text-[#f5f2eb]/70 sm:text-base">
+          At Véloura Parfums, fragrance is treated as quiet sculpture. We reject
+          mass-market acceleration in favor of archaic maceration rituals, rare
+          botanical absolutes, and high-viscosity extrait oils.
+        </p>
+      </div>
+
+      {/* Key Metrics Banner */}
+      <div className="mt-14 grid grid-cols-1 gap-6 border-y border-white/[0.08] py-10 sm:grid-cols-3">
+        <div>
+          <span className="font-serif text-5xl font-light text-[#e6c588]">
+            30%
+          </span>
+          <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#f5f2eb]/75">
+            Pure Extrait Oil Concentration
+          </p>
+        </div>
+        <div>
+          <span className="font-serif text-5xl font-light text-[#e6c588]">
+            90 Days
+          </span>
+          <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#f5f2eb]/75">
+            Dark-Glass Cellar Maceration
+          </p>
+        </div>
+        <div>
+          <span className="font-serif text-5xl font-light text-[#e6c588]">
+            100 ml
+          </span>
+          <p className="mt-2 text-xs uppercase tracking-[0.26em] text-[#f5f2eb]/75">
+            Heavy Architectural Flacon
+          </p>
+        </div>
+      </div>
+
+      {/* Editorial Cards */}
+      <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+        {PILLARS.map((pillar) => (
+          <div
+            key={pillar.number}
+            className="stone-texture flex flex-col justify-between border border-white/[0.08] p-8"
+          >
+            <div>
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.34em] text-[#e6c588]">
+                <span>{pillar.number}</span>
+                <span>{pillar.metric}</span>
+              </div>
+              <h3 className="mt-5 font-serif text-2xl font-normal text-[#f5f2eb]">
+                {pillar.title}
+              </h3>
+              <p className="mt-4 text-xs leading-relaxed tracking-wide text-[#f5f2eb]/65 sm:text-sm">
+                {pillar.body}
+              </p>
+            </div>
+            <div className="mt-8 h-[1px] w-14 bg-[#e6c588]/40" />
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-14 flex justify-start">
+        <button
+          onClick={() => onNavigate("collection")}
+          className="group inline-flex items-center gap-3 border border-[#e6c588]/45 px-8 py-4 text-xs uppercase tracking-[0.26em] text-[#e6c588] transition-all duration-300 hover:border-[#e6c588] hover:bg-[#e6c588]/10"
+        >
+          <span>Explore the Five Vessels</span>
+          <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
+        </button>
+      </div>
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 12. `src/pages/BagPage.jsx`
+
+```jsx
+import React from "react";
+import { motion } from "framer-motion";
+import { Minus, Plus, Trash2, MessageCircle, ArrowRight } from "lucide-react";
+import { formatINR, WHATSAPP_NUMBER } from "../data/perfumes";
+
+export default function BagPage({
+  bag,
+  onUpdateQty,
+  onRemoveItem,
+  onNavigate,
+}) {
+  const totalAmount = bag.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
+  const buildWhatsAppCheckoutUrl = () => {
+    const lines = bag.map(
+      (item) =>
+        `• ${item.name} (${item.size}) × ${item.quantity} — ${formatINR(
+          item.price * item.quantity
+        )}`
+    );
+    const text = encodeURIComponent(
+      `Greetings Véloura Parfums Concierge,\n\nI would like to complete my Private Collection order:\n\n${lines.join(
+        "\n"
+      )}\n\nTotal: ${formatINR(totalAmount)}\n\nPlease confirm dispatch and payment details.`
+    );
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${text}`;
+  };
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -14 }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto min-h-[calc(100vh-5rem)] max-w-5xl px-6 py-16 md:px-10"
+    >
+      <div className="border-b border-white/[0.08] pb-6">
+        <span className="text-[10px] uppercase tracking-[0.42em] text-[#e6c588]">
+          Private Acquisition
+        </span>
+        <h1 className="mt-2 font-serif text-4xl font-light text-[#f5f2eb] sm:text-5xl">
+          Shopping Bag
+        </h1>
+      </div>
+
+      {bag.length === 0 ? (
+        <div className="mt-16 flex flex-col items-center border border-white/[0.07] bg-[#0b0b0f] px-6 py-20 text-center">
+          <p className="font-serif text-2xl font-light text-[#f5f2eb]/80">
+            Your velvet bag is currently empty.
+          </p>
+          <p className="mt-2 text-xs tracking-wider text-[#f5f2eb]/45">
+            Explore our five signature extraits macerated in dark glass.
+          </p>
+          <button
+            onClick={() => onNavigate("collection")}
+            className="mt-8 inline-flex items-center gap-3 bg-[#e6c588] px-8 py-4 text-xs font-medium uppercase tracking-[0.26em] text-[#060608] transition-all hover:bg-[#f0d59f]"
+          >
+            <span>Enter Collection</span>
+            <ArrowRight className="h-4 w-4" />
+          </button>
+        </div>
+      ) : (
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          {/* Bag Items */}
+          <div className="space-y-4 lg:col-span-7">
+            {bag.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center gap-5 border border-white/[0.08] bg-[#0b0b0f] p-4 sm:p-5"
+              >
+                <div className="h-24 w-20 flex-shrink-0 overflow-hidden rounded-t-[40px] border border-white/10 bg-[#121116]">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-serif text-xl text-[#f5f2eb]">
+                        {item.name}
+                      </h3>
+                      <p className="text-[11px] uppercase tracking-[0.22em] text-[#f5f2eb]/50">
+                        {item.size}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onRemoveItem(item.id)}
+                      aria-label={`Remove ${item.name}`}
+                      className="text-[#f5f2eb]/40 transition-colors hover:text-[#e6c588]"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between">
+                    {/* Quantity Controls */}
+                    <div className="inline-flex items-center border border-white/15">
+                      <button
+                        onClick={() => onUpdateQty(item.id, -1)}
+                        className="px-2.5 py-1.5 text-[#f5f2eb]/70 hover:text-[#e6c588]"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="px-3 text-xs tracking-widest text-[#f5f2eb]">
+                        {item.quantity}
+                      </span>
+                      <button
+                        onClick={() => onUpdateQty(item.id, 1)}
+                        className="px-2.5 py-1.5 text-[#f5f2eb]/70 hover:text-[#e6c588]"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    <span className="text-sm tracking-[0.14em] text-[#e6c588]">
+                      {formatINR(item.price * item.quantity)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Order Summary */}
+          <div className="lg:col-span-5">
+            <div className="stone-texture border border-[#e6c588]/25 p-7">
+              <h2 className="font-serif text-2xl font-normal text-[#f5f2eb]">
+                Order Summary
+              </h2>
+
+              <div className="mt-6 space-y-3 border-b border-white/[0.08] pb-5 text-xs tracking-wider text-[#f5f2eb]/70">
+                <div className="flex justify-between">
+                  <span>Extrait Subtotal</span>
+                  <span className="text-[#f5f2eb]">{formatINR(totalAmount)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Complimentary White-Glove Courier</span>
+                  <span className="text-[#e6c588]">Included</span>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-baseline justify-between">
+                <span className="text-xs uppercase tracking-[0.26em] text-[#f5f2eb]/75">
+                  Total (INR)
+                </span>
+                <span className="font-serif text-3xl text-[#e6c588]">
+                  {formatINR(totalAmount)}
+                </span>
+              </div>
+
+              <a
+                href={buildWhatsAppCheckoutUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-8 inline-flex w-full items-center justify-center gap-2.5 bg-[#e6c588] px-6 py-4 text-xs font-medium uppercase tracking-[0.24em] text-[#060608] transition-all duration-300 hover:bg-[#f0d59f] hover:shadow-[0_0_28px_rgba(230,197,136,0.3)]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Complete Order on WhatsApp</span>
+              </a>
+
+              <p className="mt-4 text-center text-[11px] leading-relaxed text-[#f5f2eb]/45">
+                Orders are personally confirmed by our Private Concierge with
+                batch numbering and bespoke gift wrapping.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 13. `src/pages/ContactPage.jsx`
+
+```jsx
+import React from "react";
+import { motion } from "framer-motion";
+import { Phone, MessageCircle, MapPin, Clock } from "lucide-react";
+import { DISPLAY_PHONE, WHATSAPP_NUMBER } from "../data/perfumes";
+
+export default function ContactPage() {
+  const conciergeMsg = encodeURIComponent(
+    "Greetings Véloura Parfums Concierge, I would like a private fragrance consultation regarding The 2026 Private Collection."
+  );
+
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -14 }}
+      transition={{ duration: 0.45 }}
+      className="mx-auto flex min-h-[calc(100vh-5rem)] max-w-5xl flex-col justify-center px-6 py-16 md:px-10"
+    >
+      <div className="stone-texture relative overflow-hidden border border-[#e6c588]/25 p-8 sm:p-14">
+        {/* Warm Overhead Gallery Spotlight */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-72"
+          style={{
+            background:
+              "radial-gradient(ellipse 65% 70% at 50% 0%, rgba(230, 197, 136, 0.2) 0%, transparent 75%)",
+          }}
+        />
+
+        <div className="relative z-10 mx-auto max-w-2xl text-center">
+          <span className="text-[10px] uppercase tracking-[0.42em] text-[#e6c588]">
+            Private Concierge
+          </span>
+          <h1 className="mt-3 font-serif text-4xl font-light text-[#f5f2eb] sm:text-5xl">
+            Bespoke Scent Consultation
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed tracking-wide text-[#f5f2eb]/70">
+            Connect directly with a Véloura Parfums fragrance specialist for
+            olfactory profiling, private appointments, custom bottle engraving,
+            and priority dispatch across India.
+          </p>
+
+          {/* Direct Phone Number Plaque */}
+          <div className="mt-8 inline-block border border-white/10 bg-[#060608]/70 px-6 py-3">
+            <span className="block text-[10px] uppercase tracking-[0.3em] text-[#f5f2eb]/45">
+              Concierge Direct Line
+            </span>
+            <span className="mt-1 block font-serif text-2xl tracking-[0.18em] text-[#e6c588]">
+              {DISPLAY_PHONE}
+            </span>
+          </div>
+
+          {/* Direct WhatsApp & Call Buttons */}
+          <div className="mt-9 flex flex-col justify-center gap-4 sm:flex-row">
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${conciergeMsg}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-3 bg-[#e6c588] px-8 py-4 text-xs font-medium uppercase tracking-[0.26em] text-[#060608] transition-all duration-300 hover:bg-[#f0d59f] hover:shadow-[0_0_30px_rgba(230,197,136,0.3)]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>WhatsApp Concierge</span>
+            </a>
+
+            <a
+              href={`tel:+${WHATSAPP_NUMBER}`}
+              className="inline-flex items-center justify-center gap-3 border border-[#e6c588]/45 px-8 py-4 text-xs uppercase tracking-[0.26em] text-[#e6c588] transition-all duration-300 hover:border-[#e6c588] hover:bg-[#e6c588]/10"
+            >
+              <Phone className="h-4 w-4" />
+              <span>Call {DISPLAY_PHONE}</span>
+            </a>
+          </div>
+
+          {/* Atelier Footer Notes */}
+          <div className="mt-12 grid grid-cols-1 gap-6 border-t border-white/[0.08] pt-8 text-xs tracking-wider text-[#f5f2eb]/55 sm:grid-cols-2">
+            <div className="flex items-center justify-center gap-2.5">
+              <MapPin className="h-4 w-4 text-[#e6c588]/75" />
+              <span>New Delhi Private Salon • By Appointment</span>
+            </div>
+            <div className="flex items-center justify-center gap-2.5">
+              <Clock className="h-4 w-4 text-[#e6c588]/75" />
+              <span>Monday – Sunday • 11:00 AM – 9:00 PM IST</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+```
+
+---
+
+### 14. `src/App.jsx` (Multi-Page State, Transitions & Bag Management)
+
+```jsx
+import React, { useState, useEffect } from "react";
+import { AnimatePresence } from "framer-motion";
+import Navbar from "./components/Navbar";
+import HomePage from "./pages/HomePage";
+import CollectionPage from "./pages/CollectionPage";
+import ProductDetailPage from "./pages/ProductDetailPage";
+import CraftPage from "./pages/CraftPage";
+import BagPage from "./pages/BagPage";
+import ContactPage from "./pages/ContactPage";
+
+export default function App() {
+  const [activePage, setActivePage] = useState("home");
+  const [selectedPerfume, setSelectedPerfume] = useState(null);
+  const [bag, setBag] = useState([]);
+
+  // Scroll smoothly to top on page transitions
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [activePage, selectedPerfume]);
+
+  const handleNavigate = (page) => {
+    setActivePage(page);
+    if (page !== "product") {
+      setSelectedPerfume(null);
+    }
+  };
+
+  const handleSelectPerfume = (perfume) => {
+    setSelectedPerfume(perfume);
+    setActivePage("product");
+  };
+
+  const handleAddToBag = (perfume) => {
+    setBag((prev) => {
+      const existing = prev.find((item) => item.id === perfume.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.id === perfume.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { ...perfume, quantity: 1 }];
+    });
+  };
+
+  const handleUpdateQty = (id, delta) => {
+    setBag((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  const handleRemoveItem = (id) => {
+    setBag((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const totalBagCount = bag.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <div className="grain-overlay relative min-h-screen bg-[#060608] text-[#f5f2eb]">
+      <Navbar
+        activePage={activePage}
+        onNavigate={handleNavigate}
+        bagCount={totalBagCount}
+      />
+
+      <main>
+        <AnimatePresence mode="wait">
+          {activePage === "home" && (
+            <HomePage key="home" onNavigate={handleNavigate} />
+          )}
+
+          {activePage === "collection" && (
+            <CollectionPage
+              key="collection"
+              onSelectPerfume={handleSelectPerfume}
+            />
+          )}
+
+          {activePage === "product" && selectedPerfume && (
+            <ProductDetailPage
+              key={`product-${selectedPerfume.id}`}
+              perfume={selectedPerfume}
+              onBack={() => handleNavigate("collection")}
+              onAddToBag={handleAddToBag}
+            />
+          )}
+
+          {activePage === "craft" && (
+            <CraftPage key="craft" onNavigate={handleNavigate} />
+          )}
+
+          {activePage === "bag" && (
+            <BagPage
+              key="bag"
+              bag={bag}
+              onUpdateQty={handleUpdateQty}
+              onRemoveItem={handleRemoveItem}
+              onNavigate={handleNavigate}
+            />
+          )}
+
+          {activePage === "contact" && <ContactPage key="contact" />}
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+}
+```
+
+---
+
+### Implemented Highlights
+- **Spotlighted Stone Niches**: Every bottle is housed inside a dark stone-textured arch (`border-radius: 160px 160px 10px 10px`) with a warm overhead `radial-gradient` spotlight and shelf cast glow, plus an automatic dark-gold fallback gradient if an image fails to load.
+- **Gallery Hover Choreography**: Hovering any niche dims the other four (`opacity: 0.35`), gently lifts and scales the focused bottle (`scale: 1.06`), and intensifies its overhead spotlight.
+- **Responsive Architecture**: On desktop (`lg+`), all 5 arched niches appear in a balanced horizontal row; on mobile, **Ambre Nocturne** sits centered at the top (`col-span-2`) above a clean 2-column grid for the remaining 4 vessels.
+- **WhatsApp & Bag Integration**: Both individual fragrance pages and the functional Shopping Bag generate pre-formatted INR order summaries directly to `+91 87448 63871` (`https://wa.me/918744863871`).
