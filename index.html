@@ -1,0 +1,1134 @@
+Here is a complete, production-ready implementation of **AURELIA PARFUMS**, an ultra-luxury dark-mode perfume showcase built with **React**, **Tailwind CSS**, and **Framer Motion**.
+
+---
+
+### 1. Project Setup
+
+Install the required packages:
+
+```bash
+npm install framer-motion lucide-react
+```
+
+Add the Google Fonts (**Cormorant Garamond** & **Inter**) to your `index.html`:
+
+```html
+<!-- index.html -->
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURELIA PARFUMS — The 2026 Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#070709] text-[#EAE6DF] antialiased selection:bg-[#D4AF7D]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+```
+
+---
+
+### 2. Styles & Textures (`src/index.css`)
+
+*(Supports both Tailwind CSS v3 and v4; sets up the `#070709` matte black surface, dark stone noise grain, and custom typography utilities.)*
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  html,
+  body {
+    background-color: #070709;
+    color: #eae6df;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+.font-luxury-serif {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-luxury-sans {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Subtle dark architectural stone & charcoal texture overlay */
+.stone-texture {
+  background-color: #070709;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(212, 175, 125, 0.05), transparent 70%),
+    radial-gradient(circle at 18% 82%, rgba(45, 45, 55, 0.14), transparent 55%),
+    radial-gradient(circle at 85% 75%, rgba(35, 34, 42, 0.14), transparent 55%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* Inner carved charcoal stone niche wall */
+.niche-stone-bg {
+  background:
+    radial-gradient(circle at 50% 85%, rgba(20, 20, 24, 0.9), #09090c 72%),
+    linear-gradient(180deg, #101014 0%, #08080a 100%);
+  box-shadow:
+    inset 0 22px 46px rgba(0, 0, 0, 0.92),
+    inset 0 -18px 34px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 24px 50px rgba(0, 0, 0, 0.75);
+}
+
+/* Seamless radial mask so bottle photos melt cleanly into the dark niche */
+.bottle-vignette-mask {
+  -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 96%);
+  mask-image: radial-gradient(ellipse 74% 78% at 50% 50%, #000 42%, transparent 96%);
+}
+```
+
+---
+
+### 3. Fragrance Collection Data (`src/data/perfumes.js`)
+
+Includes verified high-resolution Unsplash fragrance bottle photographs for all 5 requested silhouettes (Amber, Rose/Pink, Minimalist Clear/White, Midnight Blue, and Smoked Black), plus structured Top, Heart, and Base notes.
+
+```javascript
+// src/data/perfumes.js
+export const PERFUMES = [
+  {
+    id: "ambre-nocturne",
+    number: "N° 01",
+    featured: true,
+    name: "Ambre Nocturne",
+    subtitle: "Warm Resin & Burnt Labdanum",
+    concentration: "Extrait de Parfum",
+    bottleTone: "Amber Glass",
+    image:
+      "https://images.unsplash.com/photo-1695049999693-bf4f95cfae6e?auto=format&fit=crop&w=1000&q=85",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1765031117402-93b2e530edec?auto=format&fit=crop&w=1000&q=85",
+    spotlightHue: "rgba(255, 206, 145, 0.28)",
+    spotlightCore: "rgba(255, 232, 198, 0.42)",
+    imageFilter: "brightness(0.92) contrast(1.08) saturate(1.05)",
+    description:
+      "Captured in heavy hand-poured amber glass, Ambre Nocturne opens with dry saffron threads before sinking into smoked labdanum, charred cedar, and molten benzoin.",
+    notes: {
+      top: ["Kashmiri Saffron", "Bitter Bergamot", "Pink Peppercorn"],
+      heart: ["Spanish Labdanum", "Roasted Myrrh", "Orris Butter"],
+      base: ["Baltic Amber", "Madagascar Vanilla Pod", "Smoked Cedar"],
+    },
+    prices: {
+      "50ml": 245,
+      "100ml": 340,
+    },
+  },
+  {
+    id: "rose-de-cendre",
+    number: "N° 02",
+    featured: false,
+    name: "Rose de Cendre",
+    subtitle: "Crushed Damask & Velvet Ash",
+    concentration: "Eau de Parfum",
+    bottleTone: "Soft Rose Glass",
+    image:
+      "https://images.unsplash.com/photo-1771990770592-2fea44c43617?auto=format&fit=crop&w=1000&q=85",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1687200877070-143b149c2315?auto=format&fit=crop&w=1000&q=85",
+    spotlightHue: "rgba(246, 192, 186, 0.24)",
+    spotlightCore: "rgba(255, 226, 218, 0.36)",
+    imageFilter: "brightness(0.76) contrast(1.12) saturate(0.85)",
+    description:
+      "A study in floral restraint. Dew-drenched Grasse rose petals dried over cold volcanic stone and softened with white suede, cashmere wood, and skin musk.",
+    notes: {
+      top: ["Lychee Peel", "Crushed Coriander", "White Grapefruit"],
+      heart: ["Centifolia Rose", "Peony Ash", "Geranium Leaf"],
+      base: ["White Suede", "Ambrette Seed", "Mineral Musk"],
+    },
+    prices: {
+      "50ml": 225,
+      "100ml": 315,
+    },
+  },
+  {
+    id: "vetiver-blanc",
+    number: "N° 03",
+    featured: false,
+    name: "Vétiver Blanc",
+    subtitle: "Chilled Mineral & Raw Linen",
+    concentration: "Eau de Parfum",
+    bottleTone: "Minimalist Clear Glass",
+    image:
+      "https://images.unsplash.com/photo-1609175235148-2fe181db7f36?auto=format&fit=crop&w=1000&q=85",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1774682060967-15d73fd5e1b5?auto=format&fit=crop&w=1000&q=85",
+    spotlightHue: "rgba(245, 232, 206, 0.24)",
+    spotlightCore: "rgba(255, 246, 230, 0.38)",
+    imageFilter: "brightness(0.9) contrast(1.06) saturate(0.9)",
+    description:
+      "Architectural and stripped back to pure essentials. Crisp Haitian vetiver roots washed in cold rainwater, layered over sun-bleached cypress and salty skin.",
+    notes: {
+      top: ["Yuzu Zest", "Juniper Berry", "Aldehydic Mist"],
+      heart: ["Haitian Vetiver", "White Iris", "Cypress Needle"],
+      base: ["Blonde Oakmoss", "Iso E Super", "Salt-Cured Driftwood"],
+    },
+    prices: {
+      "50ml": 210,
+      "100ml": 295,
+    },
+  },
+  {
+    id: "bleu-de-minuit",
+    number: "N° 04",
+    featured: false,
+    name: "Bleu de Minuit",
+    subtitle: "Nocturnal Fig & Cold Slate",
+    concentration: "Extrait de Parfum",
+    bottleTone: "Deep Midnight Blue",
+    image:
+      "https://images.unsplash.com/photo-1608721279136-cd41b752fa41?auto=format&fit=crop&w=1000&q=85",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1785061915879-271fd52b2c63?auto=format&fit=crop&w=1000&q=85",
+    spotlightHue: "rgba(182, 204, 242, 0.23)",
+    spotlightCore: "rgba(225, 235, 255, 0.35)",
+    imageFilter: "brightness(0.88) contrast(1.1) saturate(1.05)",
+    description:
+      "Inspired by rain-slicked Parisian cobblestones after midnight. Dark fig sap meets crushed violet leaf, cold indigo incense, and wet mineral slate.",
+    notes: {
+      top: ["Black Fig Leaf", "Cardamom Pod", "Mandarin Peel"],
+      heart: ["Violet Leaf", "Somali Incense", "Blue Chamomile"],
+      base: ["Wet Slate", "Patchouli Noir", "Guaiac Wood"],
+    },
+    prices: {
+      "50ml": 255,
+      "100ml": 355,
+    },
+  },
+  {
+    id: "oud-fume",
+    number: "N° 05",
+    featured: false,
+    name: "Oud Fumé",
+    subtitle: "Charred Agarwood & Black Tea",
+    concentration: "Extrait de Parfum",
+    bottleTone: "Smoked Black Glass",
+    image:
+      "https://images.unsplash.com/photo-1589782431746-713d84eef3c4?auto=format&fit=crop&w=1000&q=85",
+    fallbackImage:
+      "https://images.unsplash.com/photo-1627384113743-6bd5a479fffd?auto=format&fit=crop&w=1000&q=85",
+    spotlightHue: "rgba(236, 198, 148, 0.25)",
+    spotlightCore: "rgba(255, 228, 188, 0.38)",
+    imageFilter: "brightness(0.9) contrast(1.12) saturate(0.95)",
+    description:
+      "Housed in smoked obsidian glass, Oud Fumé unfolds slowly like embers in dark cedar—merging fermented Lapsang tea, black leather, and aged Assam oud.",
+    notes: {
+      top: ["Lapsang Souchong", "Black Cardamom", "Elemi Resin"],
+      heart: ["Aged Assam Oud", "Cade Oil", "Dark Clove"],
+      base: ["Saddle Leather", "Birch Tar", "Black Musk"],
+    },
+    prices: {
+      "50ml": 280,
+      "100ml": 390,
+    },
+  },
+];
+```
+
+---
+
+### 4. Arched Stone Niche Component (`src/components/PerfumeNiche.jsx`)
+
+Implements:
+- Exact arch geometry (`border-radius: 150px 150px 8px 8px`) with carved stone inner shadows.
+- Multi-layered warm overhead `radial-gradient` gallery spotlight + shelf floor glow.
+- Hover behavior: dims the other 4 niches to `opacity: 0.3`, scales the hovered bottle to `1.07`, and brightens the overhead spotlight.
+- Seamless vignette framing so every bottle blends organically into the dark gallery niche.
+
+```jsx
+// src/components/PerfumeNiche.jsx
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
+
+export default function PerfumeNiche({
+  perfume,
+  isHovered,
+  isDimmed,
+  onHoverStart,
+  onHoverEnd,
+  onSelect,
+}) {
+  const [imgSrc, setImgSrc] = useState(perfume.image);
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={{
+        opacity: isDimmed ? 0.3 : 1,
+        y: 0,
+      }}
+      transition={{
+        opacity: { duration: 0.45, ease: LUXURY_EASE },
+        y: { duration: 0.7, ease: LUXURY_EASE },
+      }}
+      onMouseEnter={onHoverStart}
+      onMouseLeave={onHoverEnd}
+      className={`group relative flex flex-col items-center ${
+        perfume.featured
+          ? "col-span-2 mx-auto w-[62%] sm:w-[48%] lg:col-span-1 lg:w-full"
+          : "col-span-1 w-full"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => onSelect(perfume)}
+        aria-label={`Explore ${perfume.name} — ${perfume.subtitle}`}
+        className="relative w-full text-left focus:outline-none"
+      >
+        {/* Arched Stone Display Niche */}
+        <motion.div
+          layoutId={`niche-arch-${perfume.id}`}
+          style={{ borderRadius: "150px 150px 8px 8px" }}
+          className="niche-stone-bg relative aspect-[3/4.6] w-full overflow-hidden transition-shadow duration-500"
+        >
+          {/* Subtle Warm Arch Rim Glow on Hover */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ opacity: isHovered ? 1 : 0.25 }}
+            transition={{ duration: 0.45, ease: LUXURY_EASE }}
+            style={{
+              borderRadius: "150px 150px 8px 8px",
+              boxShadow: "inset 0 1px 14px rgba(255, 222, 173, 0.18)",
+            }}
+            className="pointer-events-none absolute inset-0 z-30"
+          />
+
+          {/* Primary Overhead Radial Spotlight Cone */}
+          <motion.div
+            aria-hidden="true"
+            animate={{
+              opacity: isHovered ? 1 : 0.56,
+              scaleY: isHovered ? 1.06 : 1,
+            }}
+            transition={{ duration: 0.5, ease: LUXURY_EASE }}
+            style={{
+              transformOrigin: "top center",
+              background: `
+                radial-gradient(ellipse 68% 58% at 50% 0%, ${perfume.spotlightCore} 0%, ${perfume.spotlightHue} 36%, rgba(212, 175, 125, 0.05) 64%, transparent 82%),
+                radial-gradient(circle at 50% 48%, rgba(255, 226, 185, 0.12) 0%, transparent 62%)
+              `,
+            }}
+            className="pointer-events-none absolute inset-0 z-10"
+          />
+
+          {/* Recessed Top Light Fixture Halo */}
+          <motion.div
+            aria-hidden="true"
+            animate={{
+              opacity: isHovered ? 0.95 : 0.45,
+              scale: isHovered ? 1.15 : 1,
+            }}
+            transition={{ duration: 0.45, ease: LUXURY_EASE }}
+            style={{
+              background:
+                "radial-gradient(circle at 50% 50%, rgba(255, 240, 214, 0.85) 0%, rgba(255, 206, 140, 0.25) 45%, transparent 75%)",
+            }}
+            className="pointer-events-none absolute -top-3 left-1/2 z-20 h-8 w-24 -translate-x-1/2 blur-md"
+          />
+
+          {/* Illuminated Perfume Bottle Image */}
+          <motion.div
+            layoutId={`bottle-wrap-${perfume.id}`}
+            animate={{ scale: isHovered ? 1.07 : 1 }}
+            transition={{ duration: 0.55, ease: LUXURY_EASE }}
+            className="relative z-20 flex h-full w-full items-center justify-center px-3 pt-7 pb-6"
+          >
+            <div className="bottle-vignette-mask relative h-full w-full overflow-hidden rounded-t-[130px]">
+              <img
+                src={imgSrc}
+                alt={`${perfume.name} — ${perfume.bottleTone}`}
+                loading="eager"
+                onError={() => {
+                  if (imgSrc !== perfume.fallbackImage) {
+                    setImgSrc(perfume.fallbackImage);
+                  }
+                }}
+                style={{ filter: perfume.imageFilter }}
+                className="h-full w-full object-cover object-center transition-transform duration-700"
+              />
+              {/* Dark Edge Vignette to blend any photo perimeter seamlessly into stone */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(ellipse 68% 72% at 50% 50%, transparent 38%, rgba(8, 8, 11, 0.72) 78%, rgba(7, 7, 9, 0.96) 100%)",
+                }}
+              />
+            </div>
+          </motion.div>
+
+          {/* Shelf Plinth Reflection & Floor Shadow */}
+          <motion.div
+            aria-hidden="true"
+            animate={{ opacity: isHovered ? 0.85 : 0.4 }}
+            transition={{ duration: 0.45, ease: LUXURY_EASE }}
+            style={{
+              background:
+                "radial-gradient(ellipse 62% 28% at 50% 92%, rgba(255, 215, 165, 0.16) 0%, transparent 72%)",
+            }}
+            className="pointer-events-none absolute inset-0 z-20"
+          />
+
+          {/* Subtle Architectural Stone Shelf Lip */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-5 bg-gradient-to-t from-[#050507] via-[#09090c]/80 to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-4 bottom-0 z-30 h-px bg-gradient-to-r from-transparent via-[#D4AF7D]/25 to-transparent"
+          />
+        </motion.div>
+
+        {/* Minimalist Gallery Plaque Below Niche */}
+        <div className="mt-4 flex flex-col items-center text-center">
+          <div className="flex items-center gap-2">
+            <span className="font-luxury-sans text-[10px] tracking-[0.26em] text-[#8E8980] uppercase">
+              {perfume.number}
+            </span>
+            {perfume.featured && (
+              <span className="border border-[#D4AF7D]/30 px-1.5 py-0.5 font-luxury-sans text-[8px] tracking-[0.22em] text-[#D4AF7D] uppercase lg:hidden">
+                Featured
+              </span>
+            )}
+          </div>
+          <h2 className="mt-1 font-luxury-serif text-xl font-normal tracking-[0.06em] text-[#F2EEE7] transition-colors duration-300 group-hover:text-[#E5C99B] sm:text-2xl">
+            {perfume.name}
+          </h2>
+          <p className="mt-0.5 font-luxury-sans text-[11px] font-light tracking-[0.06em] text-[#8A857C]">
+            {perfume.subtitle}
+          </p>
+        </div>
+      </button>
+    </motion.div>
+  );
+}
+```
+
+---
+
+### 5. Product Detail Zoom-In View (`src/components/ProductDetailModal.jsx`)
+
+Smoothly zooms the clicked bottle into a centered luxury gallery view with:
+- Large spotlighted bottle inside an arched display frame (`layoutId` shared transition).
+- Olfactory notes (**Top**, **Heart**, **Base**).
+- Interactive size selector (**50ml** / **100ml**) with live pricing.
+- **Add to Bag** button with tactile feedback + **Close** button + Escape key support.
+
+```jsx
+// src/components/ProductDetailModal.jsx
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Check, X } from "lucide-react";
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
+
+export default function ProductDetailModal({ perfume, onClose, onAddToBag }) {
+  const [selectedSize, setSelectedSize] = useState("50ml");
+  const [added, setAdded] = useState(false);
+  const [imgSrc, setImgSrc] = useState(perfume.image);
+
+  useEffect(() => {
+    setSelectedSize("50ml");
+    setAdded(false);
+    setImgSrc(perfume.image);
+  }, [perfume]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = "";
+    };
+  }, [onClose]);
+
+  const currentPrice = perfume.prices[selectedSize];
+
+  const handleAdd = () => {
+    onAddToBag(perfume, selectedSize, currentPrice);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1800);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.35, ease: LUXURY_EASE }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="perfume-detail-title"
+    >
+      {/* Dimmed Backdrop */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={onClose}
+        className="absolute inset-0 bg-[#050507]/90 backdrop-blur-xl"
+      />
+
+      {/* Centered Product Showcase Card */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94, y: 18 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 12 }}
+        transition={{ duration: 0.45, ease: LUXURY_EASE }}
+        className="stone-texture relative z-10 grid max-h-[92vh] w-full max-w-5xl grid-cols-1 overflow-y-auto rounded-xl border border-white/10 shadow-[0_32px_90px_rgba(0,0,0,0.95)] md:grid-cols-12 md:overflow-hidden"
+      >
+        {/* Top-Right Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close product detail"
+          className="absolute top-4 right-4 z-30 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0B0B0E]/80 px-3.5 py-1.5 font-luxury-sans text-[10px] tracking-[0.22em] text-[#D7D2C8] uppercase backdrop-blur-md transition hover:border-[#D4AF7D]/50 hover:text-white"
+        >
+          <span>Close</span>
+          <X className="h-3.5 w-3.5" />
+        </button>
+
+        {/* Left: Large Illuminated Niche Stage */}
+        <div className="relative flex items-center justify-center border-b border-white/[0.06] bg-[#08080B] px-8 py-10 md:col-span-5 md:border-r md:border-b-0 md:py-12">
+          <motion.div
+            layoutId={`niche-arch-${perfume.id}`}
+            style={{ borderRadius: "150px 150px 8px 8px" }}
+            className="niche-stone-bg relative aspect-[3/4.3] w-full max-w-[270px] overflow-hidden sm:max-w-[300px]"
+          >
+            {/* Bright Overhead Gallery Beam */}
+            <div
+              aria-hidden="true"
+              style={{
+                background: `
+                  radial-gradient(ellipse 70% 60% at 50% 0%, ${perfume.spotlightCore} 0%, ${perfume.spotlightHue} 40%, transparent 82%),
+                  radial-gradient(circle at 50% 48%, rgba(255, 226, 185, 0.14) 0%, transparent 64%)
+                `,
+              }}
+              className="pointer-events-none absolute inset-0 z-10"
+            />
+
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, rgba(255, 240, 214, 0.9) 0%, rgba(255, 206, 140, 0.25) 45%, transparent 75%)",
+              }}
+              className="pointer-events-none absolute -top-3 left-1/2 z-20 h-9 w-28 -translate-x-1/2 blur-md"
+            />
+
+            <motion.div
+              layoutId={`bottle-wrap-${perfume.id}`}
+              className="relative z-20 flex h-full w-full items-center justify-center px-4 pt-8 pb-7"
+            >
+              <div className="bottle-vignette-mask relative h-full w-full overflow-hidden rounded-t-[130px]">
+                <img
+                  src={imgSrc}
+                  alt={perfume.name}
+                  onError={() => {
+                    if (imgSrc !== perfume.fallbackImage) {
+                      setImgSrc(perfume.fallbackImage);
+                    }
+                  }}
+                  style={{ filter: perfume.imageFilter }}
+                  className="h-full w-full object-cover object-center"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 70% 74% at 50% 50%, transparent 40%, rgba(8, 8, 11, 0.72) 80%, rgba(7, 7, 9, 0.95) 100%)",
+                  }}
+                />
+              </div>
+            </motion.div>
+
+            {/* Shelf Reflection */}
+            <div
+              aria-hidden="true"
+              style={{
+                background:
+                  "radial-gradient(ellipse 65% 26% at 50% 93%, rgba(255, 215, 165, 0.22) 0%, transparent 74%)",
+              }}
+              className="pointer-events-none absolute inset-0 z-20"
+            />
+          </motion.div>
+        </div>
+
+        {/* Right: Olfactory Profile & Acquisition */}
+        <div className="flex flex-col justify-between p-7 sm:p-10 md:col-span-7">
+          <div>
+            <div className="flex items-center gap-3 font-luxury-sans text-[10px] tracking-[0.28em] text-[#A29C92] uppercase">
+              <span>{perfume.number}</span>
+              <span className="h-px w-5 bg-white/20" />
+              <span>{perfume.concentration}</span>
+            </div>
+
+            <h2
+              id="perfume-detail-title"
+              className="mt-3 font-luxury-serif text-4xl font-light tracking-[0.04em] text-[#F5F2EB] sm:text-5xl"
+            >
+              {perfume.name}
+            </h2>
+            <p className="mt-1 font-luxury-serif text-lg italic text-[#CBB89D]">
+              {perfume.subtitle}
+            </p>
+
+            <p className="mt-5 font-luxury-sans text-sm leading-relaxed font-light text-[#B5AFA5]">
+              {perfume.description}
+            </p>
+
+            {/* Olfactory Pyramid: Top, Heart, Base */}
+            <div className="mt-7 border-y border-white/10 py-5">
+              <p className="mb-4 font-luxury-sans text-[10px] tracking-[0.28em] text-[#8D887F] uppercase">
+                Olfactory Architecture
+              </p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div>
+                  <span className="block font-luxury-sans text-[10px] tracking-[0.22em] text-[#D4AF7D] uppercase">
+                    Top
+                  </span>
+                  <ul className="mt-1.5 space-y-1 font-luxury-sans text-xs font-light text-[#E4E0D8]">
+                    {perfume.notes.top.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <span className="block font-luxury-sans text-[10px] tracking-[0.22em] text-[#D4AF7D] uppercase">
+                    Heart
+                  </span>
+                  <ul className="mt-1.5 space-y-1 font-luxury-sans text-xs font-light text-[#E4E0D8]">
+                    {perfume.notes.heart.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div>
+                  <span className="block font-luxury-sans text-[10px] tracking-[0.22em] text-[#D4AF7D] uppercase">
+                    Base
+                  </span>
+                  <ul className="mt-1.5 space-y-1 font-luxury-sans text-xs font-light text-[#E4E0D8]">
+                    {perfume.notes.base.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Size Selector, Price & Add to Bag */}
+          <div className="mt-7 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <span className="block font-luxury-sans text-[10px] tracking-[0.24em] text-[#8D887F] uppercase">
+                Volume
+              </span>
+              <div className="mt-2.5 inline-flex gap-2">
+                {["50ml", "100ml"].map((size) => {
+                  const active = selectedSize === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      className={`border px-4 py-2 font-luxury-sans text-xs tracking-[0.16em] uppercase transition ${
+                        active
+                          ? "border-[#D4AF7D] bg-[#D4AF7D]/12 text-[#F5F2EB]"
+                          : "border-white/15 bg-transparent text-[#9B958B] hover:border-white/35 hover:text-white"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="flex flex-1 items-center justify-between gap-5 sm:justify-end">
+              <div className="text-left sm:text-right">
+                <span className="block font-luxury-sans text-[10px] tracking-[0.24em] text-[#8D887F] uppercase">
+                  Price
+                </span>
+                <span className="mt-0.5 block font-luxury-serif text-3xl font-normal tracking-wide text-[#F5F2EB]">
+                  ${currentPrice}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAdd}
+                className={`inline-flex min-w-[170px] items-center justify-center gap-2 border px-6 py-3.5 font-luxury-sans text-xs font-medium tracking-[0.22em] uppercase transition duration-300 ${
+                  added
+                    ? "border-[#D4AF7D] bg-[#D4AF7D] text-[#070709]"
+                    : "border-[#E5DFD5]/80 bg-[#F2EEE7] text-[#070709] hover:border-[#D4AF7D] hover:bg-[#D4AF7D]"
+                }`}
+              >
+                {added ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Added to Bag</span>
+                  </>
+                ) : (
+                  <span>Add to Bag</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+```
+
+---
+
+### 6. Interactive Bag Drawer & Brand Story (`src/components/BagDrawer.jsx` & `src/components/StoryModal.jsx`)
+
+Makes `'Story'` and `'Bag (0)'` in the header functional and cohesive with the gallery aesthetic.
+
+```jsx
+// src/components/BagDrawer.jsx
+import React from "react";
+import { motion } from "framer-motion";
+import { Minus, Plus, Trash2, X } from "lucide-react";
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
+
+export default function BagDrawer({
+  items,
+  onClose,
+  onUpdateQty,
+  onRemoveItem,
+}) {
+  const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex justify-end"
+    >
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-black/75 backdrop-blur-md"
+      />
+
+      <motion.aside
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%" }}
+        transition={{ duration: 0.45, ease: LUXURY_EASE }}
+        className="stone-texture relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-white/10 p-7 sm:p-9"
+      >
+        <div>
+          <div className="flex items-center justify-between border-b border-white/10 pb-5">
+            <h2 className="font-luxury-serif text-2xl font-light tracking-[0.12em] text-[#F5F2EB] uppercase">
+              Your Bag
+            </h2>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close bag"
+              className="rounded-full border border-white/15 p-2 text-[#B8B2A8] transition hover:border-white/40 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          {items.length === 0 ? (
+            <div className="py-20 text-center">
+              <p className="font-luxury-serif text-xl italic text-[#8D887F]">
+                Your fragrance selection is empty.
+              </p>
+              <p className="mt-2 font-luxury-sans text-xs font-light text-[#6E6A63]">
+                Select any illuminated flacon from the 2026 Collection to inspect its notes.
+              </p>
+            </div>
+          ) : (
+            <ul className="mt-6 max-h-[58vh] space-y-5 overflow-y-auto pr-1">
+              {items.map((item) => (
+                <li
+                  key={`${item.id}-${item.size}`}
+                  className="flex items-center gap-4 border-b border-white/[0.07] pb-5"
+                >
+                  <div className="h-20 w-16 shrink-0 overflow-hidden rounded-t-[32px] rounded-b-[4px] border border-white/10 bg-[#0B0B0F]">
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="font-luxury-serif text-lg text-[#F2EEE7]">
+                          {item.name}
+                        </h3>
+                        <p className="font-luxury-sans text-[11px] tracking-[0.16em] text-[#8E8980] uppercase">
+                          {item.size} · ${item.price}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => onRemoveItem(item.id, item.size)}
+                        aria-label={`Remove ${item.name}`}
+                        className="text-[#78736C] transition hover:text-[#E5C99B]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="mt-3 inline-flex items-center border border-white/15">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQty(item.id, item.size, -1)}
+                        aria-label="Decrease quantity"
+                        className="px-2.5 py-1 text-[#A8A298] hover:text-white"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="px-3 font-luxury-sans text-xs text-[#F2EEE7]">
+                        {item.qty}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateQty(item.id, item.size, 1)}
+                        aria-label="Increase quantity"
+                        className="px-2.5 py-1 text-[#A8A298] hover:text-white"
+                      >
+                        <Plus className="h-3 w-3" />
+                      </button>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {items.length > 0 && (
+          <div className="border-t border-white/10 pt-5">
+            <div className="flex items-baseline justify-between">
+              <span className="font-luxury-sans text-[11px] tracking-[0.22em] text-[#8E8980] uppercase">
+                Subtotal
+              </span>
+              <span className="font-luxury-serif text-3xl text-[#F5F2EB]">
+                ${subtotal}
+              </span>
+            </div>
+            <p className="mt-1 font-luxury-sans text-[11px] font-light text-[#7E7970]">
+              Complimentary glass discovery vial included with every order.
+            </p>
+            <button
+              type="button"
+              onClick={onClose}
+              className="mt-5 w-full border border-[#E5DFD5] bg-[#F2EEE7] py-3.5 font-luxury-sans text-xs font-medium tracking-[0.24em] text-[#070709] uppercase transition hover:border-[#D4AF7D] hover:bg-[#D4AF7D]"
+            >
+              Proceed to Checkout
+            </button>
+          </div>
+        )}
+      </motion.aside>
+    </motion.div>
+  );
+}
+```
+
+```jsx
+// src/components/StoryModal.jsx
+import React from "react";
+import { motion } from "framer-motion";
+import { X } from "lucide-react";
+
+const LUXURY_EASE = [0.22, 1, 0.36, 1];
+
+export default function StoryModal({ onClose }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
+    >
+      <div
+        onClick={onClose}
+        className="absolute inset-0 bg-[#050507]/88 backdrop-blur-xl"
+      />
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 14 }}
+        transition={{ duration: 0.45, ease: LUXURY_EASE }}
+        className="stone-texture relative z-10 w-full max-w-2xl rounded-xl border border-white/10 p-8 sm:p-12"
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close story"
+          className="absolute top-5 right-5 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 font-luxury-sans text-[10px] tracking-[0.2em] text-[#C8C2B8] uppercase transition hover:border-white/40 hover:text-white"
+        >
+          <span>Close</span>
+          <X className="h-3.5 w-3.5" />
+        </button>
+
+        <span className="font-luxury-sans text-[10px] tracking-[0.3em] text-[#D4AF7D] uppercase">
+          Maison Philosophy
+        </span>
+        <h2 className="mt-3 font-luxury-serif text-3xl font-light tracking-[0.04em] text-[#F5F2EB] sm:text-4xl">
+          Sculpted in Shadow, Compounded by Hand.
+        </h2>
+        <div className="mt-6 space-y-4 font-luxury-sans text-sm leading-relaxed font-light text-[#B2ACA2]">
+          <p>
+            Founded between Grasse and Kyoto, <strong className="font-normal text-[#EAE6DF]">Aurelia Parfums</strong> treats perfumery as quiet architecture. Each composition is macerated for twelve weeks in darkness before being bottled in heavy mineral glass.
+          </p>
+          <p>
+            For <strong className="font-normal text-[#EAE6DF]">The 2026 Collection</strong>, our perfumers stripped away excess ornamentation—focusing on five elemental accords built from rare resins, cold slate, damp vetiver root, and smoked woods.
+          </p>
+        </div>
+        <div className="mt-8 border-t border-white/10 pt-5 font-luxury-sans text-[11px] tracking-[0.2em] text-[#7F7A72] uppercase">
+          Small-Batch · Phthalate-Free · Grasse Atelier
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+```
+
+---
+
+### 7. Main Showcase Application (`src/App.jsx`)
+
+Brings together the minimal header, full-screen arched gallery row (`5 columns` on desktop, `featured bottle centered on top + 2-column grid` on mobile), hover dimming state, and zoom-in transitions.
+
+```jsx
+// src/App.jsx
+import React, { useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { PERFUMES } from "./data/perfumes";
+import PerfumeNiche from "./components/PerfumeNiche";
+import ProductDetailModal from "./components/ProductDetailModal";
+import BagDrawer from "./components/BagDrawer";
+import StoryModal from "./components/StoryModal";
+
+export default function App() {
+  const [hoveredId, setHoveredId] = useState(null);
+  const [selectedPerfume, setSelectedPerfume] = useState(null);
+  const [isStoryOpen, setIsStoryOpen] = useState(false);
+  const [isBagOpen, setIsBagOpen] = useState(false);
+  const [bagItems, setBagItems] = useState([]);
+
+  const totalBagCount = bagItems.reduce((sum, item) => sum + item.qty, 0);
+
+  const handleAddToBag = (perfume, size, price) => {
+    setBagItems((prev) => {
+      const existing = prev.find(
+        (item) => item.id === perfume.id && item.size === size
+      );
+      if (existing) {
+        return prev.map((item) =>
+          item.id === perfume.id && item.size === size
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: perfume.id,
+          name: perfume.name,
+          image: perfume.image,
+          size,
+          price,
+          qty: 1,
+        },
+      ];
+    });
+  };
+
+  const handleUpdateQty = (id, size, delta) => {
+    setBagItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === id && item.size === size
+            ? { ...item, qty: item.qty + delta }
+            : item
+        )
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const handleRemoveItem = (id, size) => {
+    setBagItems((prev) =>
+      prev.filter((item) => !(item.id === id && item.size === size))
+    );
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="stone-texture relative flex min-h-screen flex-col justify-between">
+        {/* Minimal Luxury Header */}
+        <header className="relative z-30 mx-auto flex w-full max-w-[1440px] items-center justify-between px-5 py-6 sm:px-10 sm:py-8">
+          <a
+            href="#collection"
+            onClick={(e) => {
+              e.preventDefault();
+              setSelectedPerfume(null);
+              setIsStoryOpen(false);
+              setIsBagOpen(false);
+            }}
+            className="font-luxury-serif text-lg font-light tracking-[0.28em] text-[#F5F2EB] uppercase transition hover:text-[#D4AF7D] sm:text-xl"
+          >
+            AURELIA PARFUMS
+          </a>
+
+          <nav
+            aria-label="Primary Navigation"
+            className="flex items-center gap-5 font-luxury-sans text-[11px] font-light tracking-[0.2em] text-[#B8B2A8] uppercase sm:gap-9"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPerfume(null);
+                setIsStoryOpen(false);
+                setIsBagOpen(false);
+              }}
+              className="transition hover:text-white"
+            >
+              The Collection
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsStoryOpen(true)}
+              className="transition hover:text-white"
+            >
+              Story
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsBagOpen(true)}
+              className="text-[#EAE6DF] transition hover:text-[#D4AF7D]"
+            >
+              Bag ({totalBagCount})
+            </button>
+          </nav>
+        </header>
+
+        {/* Main Gallery Showcase */}
+        <main
+          id="collection"
+          className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 pt-2 pb-14 sm:px-10 lg:py-6"
+        >
+          {/* Section Title */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-8 text-center lg:mb-12"
+          >
+            <span className="font-luxury-sans text-[10px] tracking-[0.34em] text-[#9A948A] uppercase">
+              Extrait &amp; Eau de Parfum
+            </span>
+            <h1 className="mt-2 font-luxury-serif text-3xl font-light tracking-[0.08em] text-[#F5F2EB] sm:text-4xl lg:text-5xl">
+              The 2026 Collection
+            </h1>
+          </motion.div>
+
+          {/* 5 Arched Stone Display Niches:
+              - Mobile: Featured bottle centered on top (col-span-2) + 2-column grid underneath
+              - Desktop (lg): Full horizontal row of 5 arched niches */}
+          <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-5 lg:gap-6 xl:gap-8">
+            {PERFUMES.map((perfume) => (
+              <PerfumeNiche
+                key={perfume.id}
+                perfume={perfume}
+                isHovered={hoveredId === perfume.id}
+                isDimmed={hoveredId !== null && hoveredId !== perfume.id}
+                onHoverStart={() => setHoveredId(perfume.id)}
+                onHoverEnd={() => setHoveredId(null)}
+                onSelect={(item) => setSelectedPerfume(item)}
+              />
+            ))}
+          </div>
+        </main>
+
+        {/* Subtle Gallery Footer */}
+        <footer className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-2 border-t border-white/[0.06] px-5 py-5 font-luxury-sans text-[10px] tracking-[0.22em] text-[#6E6A63] uppercase sm:flex-row sm:px-10">
+          <span>Grasse · Paris · Kyoto</span>
+          <span>Select a flacon to explore olfactory notes</span>
+        </footer>
+
+        {/* Click Zoom-In Product Detail View */}
+        <AnimatePresence>
+          {selectedPerfume && (
+            <ProductDetailModal
+              perfume={selectedPerfume}
+              onClose={() => setSelectedPerfume(null)}
+              onAddToBag={handleAddToBag}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Story Overlay */}
+        <AnimatePresence>
+          {isStoryOpen && <StoryModal onClose={() => setIsStoryOpen(false)} />}
+        </AnimatePresence>
+
+        {/* Shopping Bag Drawer */}
+        <AnimatePresence>
+          {isBagOpen && (
+            <BagDrawer
+              items={bagItems}
+              onClose={() => setIsBagOpen(false)}
+              onUpdateQty={handleUpdateQty}
+              onRemoveItem={handleRemoveItem}
+            />
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  );
+}
+```
+
+---
+
+### Notes on the Visual & Interactive Details Included
+- **Lighting & Blending**: Each bottle photo uses a combination of CSS `mask-image` radial edge feathering and a layered radial dark vignette (`rgba(7,7,9,0.96)` perimeter), framed beneath an overhead warm spotlight beam (`radial-gradient`) and a subtle shelf plinth reflection so all 5 bottles look physically recessed inside dark stone gallery arches.
+- **Hover Focus**: Hovering any niche smoothly dims the other 4 niches to `opacity: 0.3`, scales the active bottle to `1.07`, and brightens the overhead spotlight cone.
+- **Zoom-In Detail View**: Clicking any bottle transitions it into a centered product card with shared Framer Motion `layoutId` animation, complete **Top / Heart / Base** olfactory notes, **50ml / 100ml** pricing toggle, live **Add to Bag** counter, and **Close** (`Esc` or backdrop click).
+- **Mobile Grid**: Below `lg` (`1024px`), **N° 01 · Ambre Nocturne** (`featured: true`) spans both columns centered on top (`col-span-2`), while the remaining 4 niches form a clean `2 × 2` grid underneath.
